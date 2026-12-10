@@ -1,8 +1,8 @@
 # Mini-Stocks, Fall 2025
 
-This was an experimental project that implemented a stock exchange simulation from scratch and used it to host educational trading competitions.
+This was an experimental project that implemented a stock exchange simulation from scratch to host educational trading competitions.
 
-![Graphs showing the order book state, agent-level PnL over time, and agent-level positions over time.](readme_assets/charts.gif)
+![Animation of a simulated run](readme_assets/charts.gif)
 
 ## Structure
 
@@ -46,41 +46,11 @@ This project requires that the implementation of every trading agent is its own 
 
 User-defined `TradingAgent`s are intended to be located in the `user_agents` directory, though this is neither required nor enforced.
 
-As an example, we can implement the trivial trading agent that never places orders:
-
-```py
-# user_agents/trivial_agent.py
-from agents.base_agent import TradingAgent
-
-class TrivialAgent(TradingAgent):
-    def propose_trades(self, market_data, my_account_state):
-        return []
-```
-
-Despite the very simple implementation, the `TrivialAgent` is completely functional:
-
-```py
-# Other imports are hidden
-from core.types import AgentId
-from user_agents import TrivialAgent
-
-market_data = ... # Assume a valid MarketData object
-account_state = ... # Assume a valid AccountState object
-
-my_agent = TrivialAgent(AgentId(1))
-
-# This correctly gets my_agent's OrderRequests
-order_requests = my_agent.propose_trades(
-    market_data,
-    account_state
-)
-```
-
 ### Broker
 
 The broker is the only line of defense between an illegal or impossible order request and the market.
 
-**NOTE:** In real markets, brokers have a much broader set of responsibilities, but we believed implementing these complexities wouldn't provide additional value, so this project's broker has very limited function.
+**NOTE:** This project's broker has very limited function relative to brokers in traditional markets.
 
 The broker is entirely implemented in `core/broker.py`, which contains the main `Broker` class, supporting dataclasses (`AccountState` and `RiskViolation`), and the `RiskViolationType` enum.
 
@@ -99,7 +69,7 @@ When the `Broker` detects a violation of any of these constraints, it produces a
 A side effect of enforcing the position limits constraint is careful tracking of each `TradingAgent`'s cash and position, which is itself a productive task.
 As a result, the `Broker` is also the internal recordkeeper for all `AccountState`s.
 
-Users designing and implementing `TradingAgent`s should be able to do so without knowledge of the specific implementation of `Broker`, though it is very helpful to know which constraints it enforces.
+Users designing and implementing `TradingAgent`s should be able to do so without knowledge of the specific implementation of `Broker`, though it is very helpful to know which constraints it enforces to improve execution quality.
 
 ### Matching Engine
 
